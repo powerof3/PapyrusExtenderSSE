@@ -156,7 +156,7 @@ namespace Papyrus::Actor
 			return;
 		}
 
-		const auto root = a_actor->Get3D(false);
+		const RE::NiPointer root(a_actor->Get3D(false));
 		if (!root) {
 			a_vm->TraceForm(a_actor, "has no 3D", a_stackID);
 			return;
@@ -179,7 +179,7 @@ namespace Papyrus::Actor
 				a_actor->boolBits.set(BOOL_BITS::kProcessMe);  //enable AI
 			}
 		} else if (a_type == 1) {
-			if (const auto charController = a_actor->GetCharController()) {
+			if (const RE::NiPointer charController(a_actor->GetCharController()); charController) {
 				SKSE::GetTaskInterface()->AddTask([root, charController, a_actor, a_enable]() {
 					RE::CFilter filterInfo;
 					charController->GetCollisionFilterInfo(filterInfo);

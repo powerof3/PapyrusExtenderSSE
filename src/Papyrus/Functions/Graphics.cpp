@@ -19,7 +19,7 @@ namespace Papyrus::Graphics
 			return;
 		}
 
-		const auto root = a_ref->Get3D();
+		const RE::NiPointer root(a_ref->Get3D());
 		if (!root) {
 			a_vm->TraceForm(a_ref, "has no 3D", a_stackID);
 			return;
@@ -53,7 +53,7 @@ namespace Papyrus::Graphics
 			return;
 		}
 
-		auto root = a_actor->Get3D(false);
+		const RE::NiPointer root(a_actor->Get3D(false));
 		if (!root) {
 			a_vm->TraceForm(a_actor, "has no 3D", a_stackID);
 			return;
@@ -66,7 +66,7 @@ namespace Papyrus::Graphics
 			auto        newColor = RE::ColorUtil::Blend(actorbase->bodyTintColor, a_color->color, static_cast<BLEND_MODE>(a_blendMode), opacity);
 
 			SKSE::GetTaskInterface()->AddTask([a_actor, root, newColor]() {
-				ActorApplier::BodyTint(a_actor, root, newColor);
+				ActorApplier::BodyTint(a_actor, root.get(), newColor);
 			});
 		}
 	}
@@ -177,13 +177,13 @@ namespace Papyrus::Graphics
 
 		if (a_actor && a_color) {
 			const auto actorbase = a_actor->GetActorBase();
-			const auto root = a_actor->Get3D(false);
+			const RE::NiPointer root(a_actor->Get3D(false));
 			if (actorbase && root) {
 				const float skinLuminance = a_manual ? a_percent : RE::ColorUtil::CalcLuminance(actorbase->bodyTintColor);
 				auto        newColor = RE::ColorUtil::Mix(actorbase->bodyTintColor, a_color->color, skinLuminance);
 
 				SKSE::GetTaskInterface()->AddTask([a_actor, newColor, root]() {
-					ActorApplier::BodyTint(a_actor, root, newColor);
+					ActorApplier::BodyTint(a_actor, root.get(), newColor);
 				});
 			}
 		}
@@ -201,7 +201,7 @@ namespace Papyrus::Graphics
 			return;
 		}
 
-		const auto root = a_ref->Get3D();
+		const RE::NiPointer root(a_ref->Get3D());
 		if (!root) {
 			a_vm->TraceForm(a_ref, "has no 3D", a_stackID);
 			return;
@@ -361,7 +361,7 @@ namespace Papyrus::Graphics
 			return;
 		}
 
-		const auto root = a_ref->Get3D();
+		const RE::NiPointer root(a_ref->Get3D());
 		if (!root) {
 			a_vm->TraceForm(a_ref, "has no 3D", a_stackID);
 			return;
@@ -409,7 +409,7 @@ namespace Papyrus::Graphics
 		};
 
 		if (!a_nodeName.empty()) {
-			if (const auto object = root->GetObjectByName(a_nodeName); object) {
+			if (const RE::NiPointer object(root->GetObjectByName(a_nodeName)); object) {
 				SKSE::GetTaskInterface()->AddTask([object, a_scale]() {
 					object->local.scale *= a_scale;
 
@@ -450,7 +450,7 @@ namespace Papyrus::Graphics
 			if (world) {
 				RE::BSWriteLockGuard locker(world->worldLock);
 
-				RE::BSVisit::TraverseScenegraphCollision(root, [&](const RE::bhkNiCollisionObject* a_col) -> RE::BSVisit::BSVisitControl {
+				RE::BSVisit::TraverseScenegraphCollision(root.get(), [&](const RE::bhkNiCollisionObject* a_col) -> RE::BSVisit::BSVisitControl {
 					scale_collision(a_col->body);
 					return RE::BSVisit::BSVisitControl::kContinue;
 				});
@@ -469,14 +469,14 @@ namespace Papyrus::Graphics
 			return;
 		}
 
-		const auto root = a_actor->Get3D(false);
+		const RE::NiPointer root(a_actor->Get3D(false));
 		if (!root) {
 			a_vm->TraceForm(a_actor, "has no 3D", a_stackID);
 			return;
 		}
 
 		SKSE::GetTaskInterface()->AddTask([a_actor, a_color, root]() {
-			ActorApplier::HairTint(a_actor, root, a_color->color);
+			ActorApplier::HairTint(a_actor, root.get(), a_color->color);
 		});
 	}
 
@@ -493,7 +493,7 @@ namespace Papyrus::Graphics
 			return;
 		}
 
-		const auto root = a_actor->Get3D(false);
+		const RE::NiPointer root(a_actor->Get3D(false));
 		if (!root) {
 			a_vm->TraceForm(a_actor, "has no 3D", a_stackID);
 			return;
@@ -507,7 +507,7 @@ namespace Papyrus::Graphics
 				if (a_alpha == 1.0f) {
 					root->RemoveExtraData(name);
 				} else {
-					EXTRA::Add<RE::NiIntegerExtraData>(root, name, a_type);
+					EXTRA::Add<RE::NiIntegerExtraData>(root.get(), name, a_type);
 				}
 			}
 		});
@@ -551,13 +551,13 @@ namespace Papyrus::Graphics
 			return;
 		}
 
-		const auto root = a_ref->Get3D();
+		const RE::NiPointer root(a_ref->Get3D());
 		if (!root) {
 			a_vm->TraceForm(a_ref, "has no 3D", a_stackID);
 			return;
 		}
 
-		const auto templateRoot = a_template->Get3D();
+		const RE::NiPointer templateRoot(a_template->Get3D());
 		if (!templateRoot) {
 			a_vm->TraceForm(a_template, "has no 3D", a_stackID);
 			return;
@@ -566,7 +566,7 @@ namespace Papyrus::Graphics
 		ShaderData::Input inputData(a_ref, a_filter, a_shaderType, a_textureType, a_noWeapons, a_noAlpha);
 
 		SKSE::GetTaskInterface()->AddTask([root, templateRoot, inputData]() {
-			inputData.SetShaderType(root, templateRoot);
+			inputData.SetShaderType(root.get(), templateRoot.get());
 		});
 	}
 
@@ -581,7 +581,7 @@ namespace Papyrus::Graphics
 			return;
 		}
 
-		const auto root = a_bodyparts->Get3D();
+		const RE::NiPointer root(a_bodyparts->Get3D());
 		if (!root) {
 			a_vm->TraceForm(a_bodyparts, "has no 3D", a_stackID);
 			return;
@@ -610,13 +610,13 @@ namespace Papyrus::Graphics
 		}
 
 		for (std::uint32_t i = 0; i < 2; i++) {
-			if (const auto root = a_actor->Get3D(static_cast<bool>(i))) {
+			if (const RE::NiPointer root(a_actor->Get3D(static_cast<bool>(i))); root) {
 				SKSE::GetTaskInterface()->AddTask([root, a_alpha]() {
 					root->UpdateMaterialAlpha(a_alpha, true);
 					if (a_alpha == 1.0f) {
 						root->RemoveExtraData(EXTRA::SKIN_ALPHA);
 					} else {
-						EXTRA::Add<RE::NiBooleanExtraData>(root, EXTRA::SKIN_ALPHA, true);
+						EXTRA::Add<RE::NiBooleanExtraData>(root.get(), EXTRA::SKIN_ALPHA, true);
 					}
 				});
 			}
@@ -634,14 +634,14 @@ namespace Papyrus::Graphics
 			return;
 		}
 
-		const auto root = a_actor->Get3D(false);
+		const RE::NiPointer root(a_actor->Get3D(false));
 		if (!root) {
 			a_vm->TraceForm(a_actor, "has no 3D", a_stackID);
 			return;
 		}
 
 		SKSE::GetTaskInterface()->AddTask([a_actor, a_color, root]() {
-			ActorApplier::BodyTint(a_actor, root, a_color->color);
+			ActorApplier::BodyTint(a_actor, root.get(), a_color->color);
 		});
 	}
 
@@ -652,7 +652,7 @@ namespace Papyrus::Graphics
 			return;
 		}
 
-		const auto root = a_ref->Get3D();
+		const RE::NiPointer root(a_ref->Get3D());
 		if (!root) {
 			a_vm->TraceForm(a_ref, "has no 3D", a_stackID);
 			return;
@@ -660,7 +660,7 @@ namespace Papyrus::Graphics
 
 		SKSE::GetTaskInterface()->AddTask([root, a_nodeName, a_disable]() {
 			if (const auto object = root->GetObjectByName(a_nodeName); object) {
-				ActorApplier::ToggleNode(root, object, a_disable);
+				ActorApplier::ToggleNode(root.get(), object, a_disable);
 			}
 		});
 	}
@@ -672,7 +672,7 @@ namespace Papyrus::Graphics
 			return;
 		}
 
-		const auto root = a_actor->Get3D(false);
+		const RE::NiPointer root(a_actor->Get3D(false));
 		if (!root) {
 			a_vm->TraceForm(a_actor, "has no 3D", a_stackID);
 			return;
@@ -683,7 +683,7 @@ namespace Papyrus::Graphics
 				for (auto& slot : headSlots) {
 					const auto& node = biped->objects[slot].partClone;
 					if (node && node->HasShaderType(RE::BSShaderMaterial::Feature::kHairTint)) {
-						ActorApplier::ToggleNode(root, node.get(), a_disable);
+						ActorApplier::ToggleNode(root.get(), node.get(), a_disable);
 					}
 				}
 			}
